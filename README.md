@@ -12,7 +12,7 @@ automatically every time the code on `main` changes (see
 `latest` release. It is one self-contained file with Python, PyTorch (CPU
 build), Whisper, ffmpeg, the theme and the icons inside, so there is nothing
 to install. Settings, logs and transcripts stay in
-`%LOCALAPPDATA%\TPTranscriber\`, so replacing the exe never touches them.
+`%LOCALAPPDATA%\TPTranscriber\TPTranscriber\`, so replacing the exe never touches them.
 
 The first launch of a new exe takes a little longer while Windows unpacks it.
 
@@ -41,7 +41,7 @@ is instant and opens with no console window.
 The Whisper model weights (`base` by default, ~140 MB) download on first
 transcription and are cached in your user folder.
 
-Logs live in your app-data folder (`%LOCALAPPDATA%\TPTranscriber\logs\` on
+Logs live in your app-data folder (`%LOCALAPPDATA%\TPTranscriber\TPTranscriber\logs\` on
 Windows). If the app fails to start, a dialog will point you there.
 
 ### Manual / other platforms
