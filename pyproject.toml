@@ -1,0 +1,40 @@
+[project]
+name = "tp-transcriber"
+version = "0.1.0"
+description = "Sleek local Whisper transcription studio for WAV files"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Ian" }]
+dependencies = [
+    "PySide6>=6.6",
+    "openai-whisper>=20231117",
+    "torch>=2.1",
+    "platformdirs>=4.0",
+    "mutagen>=1.47",
+    "numpy>=1.26",
+    # Provides a private ffmpeg binary when none is on PATH (whisper needs it).
+    "static-ffmpeg>=2.5",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+# Speaker diarisation is opt-in: pyannote is heavy and needs a Hugging Face
+# token.  Install with:  pip install -e ".[diarisation]"
+diarisation = [
+    "pyannote.audio>=3.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[project.scripts]
+tp-transcriber = "tp_transcriber.app:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["tp_transcriber"]

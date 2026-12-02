@@ -1,0 +1,528 @@
+/* TP TRANSCRIBER — master stylesheet
+   Dark mode. Sharp 90 corners. 1px borders. No gradients, no shadows.
+   Palette tokens mirror tp_transcriber/ui/theme/palette.py. */
+
+* {
+    font-family: "Inter", "Segoe UI", "SF Pro Text", sans-serif;
+    color: #E4E4ED;
+    font-size: 13px;
+}
+
+QWidget {
+    background-color: #0A0A0F;
+    border: none;
+}
+
+QMainWindow {
+    background-color: #0A0A0F;
+}
+
+/* ---- Sidebar ---- */
+QFrame#Sidebar {
+    background-color: #12121A;
+    border-right: 1px solid #00F0FF;
+}
+
+QLabel.SectionHeader {
+    color: #8B8B9E;
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 2px;
+    padding: 14px 16px 6px 16px;
+}
+
+/* ---- Cards (files + entries) ---- */
+QFrame.Card {
+    background-color: #12121A;
+    border: 1px solid transparent;
+    border-left: 1px solid transparent;
+    padding: 10px 12px;
+}
+
+QFrame.Card:hover {
+    border: 1px solid #3A3A55;
+}
+
+QFrame.Card[selected="true"] {
+    background-color: #1A1A24;
+    border-left: 1px solid #00F0FF;
+}
+
+QLabel.CardTitle {
+    color: #E4E4ED;
+    font-family: "JetBrains Mono", "Cascadia Mono", monospace;
+    font-size: 13px;
+}
+
+QLabel.CardMeta {
+    color: #5A5A6E;
+    font-family: "JetBrains Mono", "Cascadia Mono", monospace;
+    font-size: 11px;
+}
+
+/* ---- Buttons ---- */
+QPushButton {
+    background-color: transparent;
+    color: #E4E4ED;
+    border: 1px solid #2A2A3A;
+    padding: 8px 18px;
+    font-size: 12px;
+    font-weight: 300;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    min-height: 32px;
+}
+
+QPushButton:hover {
+    border: 1px solid #00F0FF;
+    color: #00F0FF;
+}
+
+QPushButton:pressed {
+    background-color: #1A1A24;
+    color: #0099A8;
+    border: 1px solid #0099A8;
+}
+
+QPushButton:disabled {
+    color: #5A5A6E;
+    border: 1px solid #2A2A3A;
+}
+
+/* ---- Transcript view ---- */
+QTextEdit#TranscriptView {
+    background-color: #0A0A0F;
+    color: #E4E4ED;
+    border: 1px solid #2A2A3A;
+    font-family: "JetBrains Mono", "Cascadia Mono", monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    padding: 16px;
+    selection-background-color: #00F0FF;
+    selection-color: #0A0A0F;
+}
+
+/* ---- Status bar ---- */
+QFrame#StatusBar {
+    background-color: #12121A;
+    border-top: 1px solid #00F0FF;
+    min-height: 28px;
+}
+
+QLabel.StatusText {
+    color: #8B8B9E;
+    font-family: "JetBrains Mono", "Cascadia Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 0 12px;
+}
+
+/* ---- Title bar ---- */
+QFrame#TitleBar {
+    background-color: #0A0A0F;
+    border-bottom: 1px solid #00F0FF;
+    min-height: 36px;
+    max-height: 36px;
+}
+
+QLabel#TitleLabel {
+    color: #E4E4ED;
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 3px;
+    padding-left: 14px;
+}
+
+QPushButton.TitleBarButton {
+    min-width: 36px;
+    max-width: 36px;
+    min-height: 36px;
+    max-height: 36px;
+    border: none;
+    padding: 0;
+    color: #8B8B9E;
+}
+
+QPushButton.TitleBarButton:hover {
+    color: #00F0FF;
+    background-color: #12121A;
+}
+
+QPushButton.TitleBarButton#CloseBtn:hover {
+    color: #FF006E;
+}
+
+/* ---- Scrollbars ---- */
+QScrollBar:vertical {
+    background: #0A0A0F;
+    width: 8px;
+    border: none;
+}
+
+QScrollBar::handle:vertical {
+    background: #2A2A3A;
+    min-height: 30px;
+    border: none;
+}
+
+QScrollBar::handle:vertical:hover {
+    background: #3A3A55;
+}
+
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical {
+    height: 0;
+}
+
+QScrollBar:horizontal {
+    background: #0A0A0F;
+    height: 8px;
+    border: none;
+}
+
+QScrollBar::handle:horizontal {
+    background: #2A2A3A;
+    min-width: 30px;
+    border: none;
+}
+
+QScrollBar::handle:horizontal:hover {
+    background: #3A3A55;
+}
+
+QScrollBar::add-line:horizontal,
+QScrollBar::sub-line:horizontal {
+    width: 0;
+}
+
+/* ---- Inline edits ---- */
+QLineEdit {
+    background-color: #12121A;
+    color: #E4E4ED;
+    border: 1px solid #2A2A3A;
+    padding: 6px 10px;
+    font-family: "Inter", sans-serif;
+}
+
+QLineEdit:focus {
+    border: 1px solid #00F0FF;
+}
+
+/* ---- Section header divider line ---- */
+QFrame.SectionDivider {
+    color: #00F0FF;
+    background-color: #00F0FF;
+    border: none;
+    max-height: 1px;
+    min-height: 1px;
+}
+
+/* ---- Sidebar separator (between sections) ---- */
+QFrame.SidebarSeparator {
+    color: #00F0FF;
+    background-color: #00F0FF;
+    border: none;
+    max-height: 1px;
+    min-height: 1px;
+}
+
+/* ---- Neon accent line (loaded by NeonAccentLine widget) ---- */
+QFrame.NeonAccent {
+    background-color: #00F0FF;
+    border: none;
+}
+
+/* ---- Splitter handles ----
+   QSplitter::handle gets a flat dark fill plus a 1px cyan line on the
+   active edge so dragging the pane boundary feels deliberate. */
+QSplitter {
+    background-color: #0A0A0F;
+}
+
+QSplitter::handle {
+    background-color: #12121A;
+}
+
+QSplitter::handle:horizontal {
+    width: 4px;
+    border-left: 1px solid #2A2A3A;
+    border-right: 1px solid #00F0FF;
+}
+
+QSplitter::handle:vertical {
+    height: 4px;
+    border-top: 1px solid #2A2A3A;
+    border-bottom: 1px solid #00F0FF;
+}
+
+QSplitter::handle:hover {
+    background-color: #1A1A24;
+}
+
+/* ---- ADD FILE prompt screen ----
+   Large neon-bordered button shown when a file has no entry yet. */
+QPushButton#AddFileButton {
+    background-color: transparent;
+    color: #00F0FF;
+    border: 1px solid #00F0FF;
+    padding: 18px 64px;
+    font-family: "Inter", "Segoe UI", "SF Pro Text", sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    min-height: 56px;
+    min-width: 240px;
+}
+
+QPushButton#AddFileButton:hover {
+    background-color: #12121A;
+    color: #E4E4ED;
+    border: 1px solid #00F0FF;
+}
+
+QPushButton#AddFileButton:pressed {
+    background-color: #1A1A24;
+    color: #0099A8;
+    border: 1px solid #0099A8;
+}
+
+QLabel#AddFileHint {
+    color: #5A5A6E;
+    font-family: "JetBrains Mono", "Cascadia Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    background-color: transparent;
+    border: none;
+    padding-top: 18px;
+}
+
+/* ---- Directory path label ---- */
+QLabel.DirPathLabel {
+    color: #8B8B9E;
+    font-family: "JetBrains Mono", "Cascadia Mono", monospace;
+    font-size: 12px;
+    padding: 0;
+}
+
+/* ---- Browse button (constrained to sidebar width) ---- */
+QPushButton#BrowseButton {
+    background-color: transparent;
+    color: #E4E4ED;
+    border: 1px solid #2A2A3A;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    min-height: 28px;
+    max-height: 28px;
+}
+
+QPushButton#BrowseButton:hover {
+    border: 1px solid #00F0FF;
+    color: #00F0FF;
+}
+
+QPushButton#BrowseButton:pressed {
+    background-color: #1A1A24;
+    color: #0099A8;
+    border: 1px solid #0099A8;
+}
+
+/* ---- Entry name label (Inter regular, body color) ---- */
+QLabel.CardEntryName {
+    color: #E4E4ED;
+    font-family: "Inter", "Segoe UI", "SF Pro Text", sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+/* ---- File/entry glyph ---- */
+QLabel.CardGlyph {
+    color: #8B8B9E;
+    font-family: "Inter", "Segoe UI", sans-serif;
+    font-size: 12px;
+    padding: 0;
+}
+
+/* ---- Scroll area backgrounds (match sidebar surface) ---- */
+QScrollArea#FilesScroll,
+QScrollArea#EntriesScroll {
+    background-color: #12121A;
+    border: none;
+}
+
+QWidget#FilesContainer,
+QWidget#EntriesContainer {
+    background-color: #12121A;
+}
+
+/* ---- Sidebar tab bar ---- */
+QWidget#SidebarTabBar {
+    background-color: #12121A;
+    border-bottom: 1px solid #2A2A3A;
+}
+
+/* ---- Sidebar stacked page backgrounds ---- */
+QWidget#DirectoryPage,
+QWidget#LibraryPage {
+    background-color: #12121A;
+}
+
+/* ---- Sidebar section containers ---- */
+QWidget#FilesSection,
+QWidget#LibrarySection {
+    background-color: #12121A;
+}
+
+/* ---- Directory section background ---- */
+QWidget#DirectorySection {
+    background-color: #12121A;
+}
+
+/* ---- Status bar scroll area ---- */
+QScrollArea#StatusScroll {
+    background-color: #12121A;
+    border: none;
+}
+
+/* ============================================================
+   MAIN PANE
+   ============================================================ */
+
+/* Outer container */
+QWidget#MainPane {
+    background-color: #0A0A0F;
+}
+
+/* ---- HeaderBar ---- */
+QWidget#HeaderBar {
+    background-color: transparent;
+}
+
+/* Large entry/file name — display label */
+QLabel#HeaderNameLabel {
+    color: #E4E4ED;
+    font-family: "Inter", "Segoe UI", "SF Pro Text", sans-serif;
+    font-size: 22px;
+    font-weight: 300;
+    background-color: transparent;
+    border: none;
+    padding: 0;
+}
+
+/* Inline rename editor — same size as the label above */
+QLineEdit#HeaderNameEdit {
+    color: #E4E4ED;
+    font-family: "Inter", "Segoe UI", "SF Pro Text", sans-serif;
+    font-size: 22px;
+    font-weight: 300;
+    background-color: #12121A;
+    border: 1px solid #00F0FF;
+    padding: 2px 8px;
+    selection-background-color: #00F0FF;
+    selection-color: #0A0A0F;
+}
+
+/* Meta pills — sharp 1px border, padded mono text */
+QLabel.MetaPill {
+    color: #8B8B9E;
+    font-family: "JetBrains Mono", "Cascadia Mono", monospace;
+    font-size: 11px;
+    background-color: transparent;
+    border: 1px solid #2A2A3A;
+    padding: 2px 8px;
+}
+
+/* ---- WaveformWidget — background only; bars are painted manually ---- */
+WaveformWidget {
+    background-color: #12121A;
+    border: 1px solid #2A2A3A;
+}
+
+/* When the waveform is acting as a scrubber, the border lights up.  When
+   it's just decoration (entry missing, no source) it falls back to the
+   dim hairline above. */
+WaveformWidget[clickable="true"] {
+    border: 1px solid #00F0FF;
+}
+
+WaveformWidget[clickable="false"] {
+    border: 1px solid #2A2A3A;
+}
+
+/* ---- AudioPlayerWidget ---- */
+QWidget#AudioPlayer {
+    background-color: transparent;
+}
+
+QWidget#PlayerTransport {
+    background-color: transparent;
+}
+
+/* Play / pause button — wider than a normal action button so the glyph
+   plus label sit comfortably, but the same sharp 1px hairline language. */
+QPushButton#PlayPauseButton {
+    min-width: 132px;
+    padding: 6px 14px;
+    letter-spacing: 2px;
+}
+
+QPushButton#PlayPauseButton:hover {
+    border: 1px solid #00F0FF;
+    color: #00F0FF;
+}
+
+QPushButton#PlayPauseButton:pressed {
+    background-color: #1A1A24;
+    color: #0099A8;
+    border: 1px solid #0099A8;
+}
+
+QPushButton#PlayPauseButton:disabled {
+    color: #5A5A6E;
+    border: 1px solid #2A2A3A;
+}
+
+/* Time readout: mm:ss / mm:ss in JetBrains Mono */
+QLabel#PlayerTime {
+    color: #8B8B9E;
+    font-family: "JetBrains Mono", "Cascadia Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    background-color: transparent;
+    border: none;
+    padding: 0 6px;
+}
+
+QLabel#PlayerTime[disabled="true"] {
+    color: #5A5A6E;
+}
+
+/* ---- ActionBar ---- */
+QWidget#ActionBar {
+    background-color: transparent;
+}
+
+/* Missing-source error banner */
+QLabel.MissingBanner {
+    color: #FF006E;
+    font-family: "JetBrains Mono", "Cascadia Mono", monospace;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 2px;
+    background-color: transparent;
+    border: 1px solid #FF006E;
+    padding: 4px 12px;
+}
+
+/* ---- Empty-mode placeholder ---- */
+QLabel.EmptyPlaceholder {
+    color: #5A5A6E;
+    font-family: "JetBrains Mono", "Cascadia Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    background-color: transparent;
+    border: none;
+}

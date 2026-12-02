@@ -1,0 +1,84 @@
+name: Build TP Transcriber.exe
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-exe
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies (CPU PyTorch)
+        run: |
+          python -m pip install --upgrade pip wheel
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install . pyinstaller
+
+      - name: Fetch ffmpeg to bundle
+        shell: pwsh
+        run: |
+          python -c "import static_ffmpeg; static_ffmpeg.add_paths()"
+          $dir = python -c "import shutil, static_ffmpeg, os; static_ffmpeg.add_paths(); print(os.path.dirname(shutil.which('ffmpeg')))" | Select-Object -Last 1
+          if (-not (Test-Path "$dir\ffmpeg.exe")) { throw "ffmpeg.exe not found in $dir" }
+          Write-Host "ffmpeg folder: $dir"
+          "TP_FFMPEG_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Build exe
+        run: pyinstaller --noconfirm --clean packaging/tp_transcriber.spec
+
+      - name: Check the exe starts
+        shell: pwsh
+        run: |
+          $exe = "dist\TP Transcriber.exe"
+          if (-not (Test-Path $exe)) { throw "exe was not built" }
+          "Size: {0:N0} MB" -f ((Get-Item $exe).Length / 1MB)
+          $p = Start-Process -FilePath $exe -ArgumentList "--smoke-test" -PassThru
+          if (-not $p.WaitForExit(600000)) { $p.Kill(); $failed = "timed out" }
+          elseif ($p.ExitCode -ne 0) { $failed = "exit code $($p.ExitCode)" }
+          $log = "$env:LOCALAPPDATA\TPTranscriber\logs\tp_transcriber.log"
+          if (Test-Path $log) { Get-Content $log -Tail 60 }
+          if ($failed) { throw "Smoke test failed: $failed" }
+          if (-not (Select-String -Path $log -Pattern "smoke test: window shown" -Quiet)) {
+            throw "Smoke test failed: window never opened"
+          }
+          "Smoke test passed"
+
+      - name: Save exe with the build
+        uses: actions/upload-artifact@v4
+        with:
+          name: TP-Transcriber-exe
+          path: dist/TP Transcriber.exe
+          retention-days: 30
+
+      - name: Publish as the "latest" download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          Copy-Item "dist\TP Transcriber.exe" "dist\TP-Transcriber.exe"
+          $notes = "Built from $($env:GITHUB_SHA.Substring(0,7)) on $(Get-Date -Format 'yyyy-MM-dd HH:mm') UTC"
+          gh release view latest *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create latest --title "Latest build" --notes $notes --latest
+          } else {
+            gh release edit latest --notes $notes
+          }
+          gh release upload latest "dist\TP-Transcriber.exe" --clobber
+          git tag -f latest
+          git push -f origin refs/tags/latest

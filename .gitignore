@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.eggs/
+build/
+dist/
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Whisper model cache (lives in user home, not repo, but just in case)
+*.pt
+
+# Personal files: settings, logs, shortcuts, backups
+*.json
+*.log
+*.lnk
+*.bak
+*.backup
+*.old
+*~
+backup/
+backups/
+old-source/
+
+# Built program (GitHub builds this; it is not stored as code)
+*.exe
+.venv/.tp_ready
