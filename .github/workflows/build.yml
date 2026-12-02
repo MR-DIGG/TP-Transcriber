@@ -51,8 +51,9 @@ jobs:
           $p = Start-Process -FilePath $exe -ArgumentList "--smoke-test" -PassThru
           if (-not $p.WaitForExit(600000)) { $p.Kill(); $failed = "timed out" }
           elseif ($p.ExitCode -ne 0) { $failed = "exit code $($p.ExitCode)" }
-          $log = "$env:LOCALAPPDATA\TPTranscriber\logs\tp_transcriber.log"
-          if (Test-Path $log) { Get-Content $log -Tail 60 }
+          # The app keeps its log under %LOCALAPPDATA%\TPTranscriber\...\logs
+          $log = Get-ChildItem "$env:LOCALAPPDATA\TPTranscriber" -Recurse -Filter tp_transcriber.log -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+          if ($log) { "Log: $log"; Get-Content $log -Tail 60 } else { $failed = "no log file was written" }
           if ($failed) { throw "Smoke test failed: $failed" }
           if (-not (Select-String -Path $log -Pattern "smoke test: window shown" -Quiet)) {
             throw "Smoke test failed: window never opened"
