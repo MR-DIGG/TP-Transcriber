@@ -1,24 +1,16 @@
-"""Color tokens for the TP Transcriber theme.
+"""Colours for the Pro Console look.  Keep in step with style.qss."""
 
-Keep this file in sync with style.qss — palette.py is the source of truth
-for any palette-aware Python (e.g. waveform painting, status dot color).
-"""
-
-BG_DEEP = "#0A0A0F"
-BG_SURFACE = "#12121A"
-BG_ELEVATED = "#1A1A24"
-
-BORDER = "#2A2A3A"
-BORDER_HOT = "#3A3A55"
-
-ACCENT = "#00F0FF"
-ACCENT_DIM = "#0099A8"
-
-WARN = "#FFB800"
-ERROR = "#FF006E"
-
-TEXT = "#E4E4ED"
-TEXT_DIM = "#8B8B9E"
-TEXT_MUTE = "#5A5A6E"
-
-EDIT_ORANGE = "#FF8800"   # neon orange for user-added text overlays
+BG = "#1E1F22"
+PANEL = "#232428"
+BAR = "#2B2D31"
+LINE = "#121315"
+BORDER = "#3A3C43"
+ROW_LINE = "#2A2B30"
+SELECTED = "#2F3A55"
+TEXT = "#DCDEE3"
+TEXT_DIM = "#9DA2AD"
+TEXT_MUTE = "#8B909B"
+ACCENT = "#3D7BFD"
+GOOD = "#7EC699"
+WORKING = "#7FA8FF"
+BAD = "#FF7B7B"
