@@ -1,7 +1,7 @@
 [project]
 name = "tp-transcriber"
-version = "0.1.0"
-description = "Sleek local Whisper transcription studio for WAV files"
+version = "2.0.0"
+description = "Give it a recording, get a transcript back. Works with Truly."
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "Ian" }]
@@ -19,11 +19,6 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
-]
-# Speaker diarisation is opt-in: pyannote is heavy and needs a Hugging Face
-# token.  Install with:  pip install -e ".[diarisation]"
-diarisation = [
-    "pyannote.audio>=3.1",
 ]
 
 [tool.pytest.ini_options]

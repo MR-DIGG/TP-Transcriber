@@ -1,8 +1,28 @@
 # TP Transcriber
 
-A local, sleek, futuristic transcription studio for `.wav` files, powered by OpenAI Whisper.
+Give it a recording, get a transcript back. Everything runs on this PC.
 
-See [PLAN.md](./PLAN.md) for the full design and roadmap.
+- **For a person:** drop one or more recordings on the window (WAV, MP3, M4A,
+  OGG, FLAC, or the sound from MP4/MOV videos), press **Transcribe**, watch the
+  words appear, then **Copy all**, **Open file** or **Show in folder**.
+- **Where it saves:** next to the recording with the same name
+  (`Roof call.m4a` → `Roof call.txt`), or in one folder you pick. It never
+  overwrites a file: a second copy becomes `Roof call (2).txt`.
+- **Settings** (gear button): Quality (Fast = `base`, Balanced = `small`,
+  Accurate = `medium` Whisper model), Save as (TXT, SRT, VTT, Markdown),
+  Language, Save to, and **Connect to Truly**.
+- **For Truly** (Ian's offline assistant): turning on "Connect to Truly" writes
+  `Documents\Claude\Projects\Truly\connections\tp_transcriber\truly-connection.toml`.
+  Truly then starts `TP Transcriber.exe --truly-background` (tray icon only, no
+  window) and uses four commands on `http://127.0.0.1:7433`:
+  `transcribe_file`, `read_transcript`, `transcribe_status` and
+  `stop_transcribing`, plus the notices `transcript_done` and
+  `transcript_failed`. Under Truly, TP only uses speech models already on the PC.
+- **Old library:** version 1 kept a library of transcripts. The first time
+  version 2 starts it copies them to `Documents\TP Transcripts` as text files.
+  The old library files are left where they were.
+
+Only one copy of TP runs at a time; opening it again brings the window forward.
 
 ## Getting the app
 
@@ -57,18 +77,15 @@ python main.py
 ffmpeg is picked up from PATH if present; otherwise `static-ffmpeg` fetches a
 private copy on first run.
 
-Optional speaker diarisation (heavy, needs a Hugging Face token):
+## Code map
 
-```bash
-pip install -e ".[diarisation]"
-```
-
-## Stack
-
-- **GUI** — PySide6 (Qt 6) with a custom dark QSS theme
-- **Transcription** — `openai-whisper`, runs fully local
-- **Storage** — SQLite for metadata, sidecar `.txt` files for transcript text
-- **App data** — stored under your OS's user data directory (via `platformdirs`)
+- `tp_transcriber/core/`: the transcription queue (`engine.py`), the separate
+  Whisper process (`worker_process.py`), file naming, output formats,
+  settings and the one-time copy of the old library. No window code.
+- `tp_transcriber/truly/`: the Truly web server and the connection file.
+- `tp_transcriber/ui/`: the window ("Pro Console" look), tray icon and
+  one-copy-only handling.
+- `tests/`: run with `python -m pytest`.
 
 ## System requirements
 
@@ -77,6 +94,7 @@ pip install -e ".[diarisation]"
 - ~6 GB free disk for the CUDA build of PyTorch (~1 GB for the CPU build)
 - Optional: NVIDIA GPU with CUDA for faster transcription
 
-## Aesthetic
+## Look
 
-Dark mode. Sharp 90° corners. 1px borders. Inter + JetBrains Mono. No gradients, no rounded buttons. See `tp_transcriber/ui/theme/style.qss`.
+The "Pro Console" design: dark grey panels, one blue accent, file list on top,
+transcript below, settings on the right. See `tp_transcriber/ui/theme/style.qss`.

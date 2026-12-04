@@ -35,6 +35,8 @@ FROZEN: bool = bool(getattr(sys, "frozen", False))
 # --smoke-test: start the app, check the bundled pieces, then quit.  Used by
 # the GitHub build to prove the exe actually starts.
 SMOKE_TEST: bool = "--smoke-test" in sys.argv
+# --truly-background: started by Truly; no window, just a tray icon.
+TRULY_BACKGROUND: bool = "--truly-background" in sys.argv
 LOG_DIR: Path = APP_DATA_DIR / "logs"
 LOG_PATH: Path = LOG_DIR / "tp_transcriber.log"
 
@@ -124,29 +126,6 @@ def _register_fonts() -> None:
         QFontDatabase.addApplicationFont(str(font_path))
 
 
-def _apply_settings_at_launch() -> None:
-    """Read persisted settings and seed services that read them at boot.
-
-    Runtime re-styling of the accent colour is fragile in PySide6, so accent
-    changes only take effect on the next launch (this matches the message the
-    settings dialog shows the user).  Model size and language are forwarded to
-    the WhisperService default by way of the worker — TranscriptionWorker
-    reads ``current_settings()`` at start time, so nothing else is needed
-    here.  We just *touch* ``current_settings()`` so the singleton is
-    initialised before any other code path lazily reads it.
-    """
-    from tp_transcriber.settings import current_settings
-
-    try:
-        s = current_settings()
-        log.info(
-            "settings: model=%s language=%s accent=%s diarisation=%s",
-            s.model_size, s.language, s.accent_color, s.enable_diarisation,
-        )
-    except Exception as exc:  # noqa: BLE001
-        log.warning("Failed to load settings; falling back to defaults: %s", exc)
-
-
 def _smoke_check_bundle() -> None:
     """Import the heavy pieces and touch their data files (smoke test only).
 
@@ -192,57 +171,135 @@ def _show_fatal(title: str, message: str) -> None:
 # Entry point
 # ---------------------------------------------------------------------------
 
+def _smoke_check_truly_server() -> None:
+    """Start the Truly web server on a spare port and ask it if it's healthy."""
+    import json
+    import urllib.request
+
+    from tp_transcriber.core.engine import Engine
+    from tp_transcriber.core.settings import Settings
+    from tp_transcriber.truly.server import TrulyBridge, TrulyServer
+
+    class _NoRunner:
+        def run(self, msg, on_event):
+            return ("failed", "smoke test")
+
+        def cancel(self):
+            pass
+
+        def shutdown(self):
+            pass
+
+    s = Settings(truly_secret="smoke-test-secret-0123456789")
+    engine = Engine(_NoRunner())
+    server = TrulyServer(TrulyBridge(engine, lambda: s, lambda m: True),
+                         lambda: s.truly_secret, lambda: None, port=0)
+    server.start()
+    try:
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{server.port}/truly/v1/health",
+            headers={"X-Truly-Secret": s.truly_secret},
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            body = json.loads(resp.read())
+        if not body.get("ok"):
+            raise RuntimeError("smoke test: Truly health check said no")
+        log.info("smoke test: Truly server OK")
+    finally:
+        server.stop()
+        engine.close()
+
+
 def _run() -> int:
-    from PySide6.QtCore import Qt
-    from PySide6.QtWidgets import QApplication, QMessageBox
+    from PySide6.QtGui import QIcon
+    from PySide6.QtWidgets import QApplication
 
-    from tp_transcriber.ui.main_window import MainWindow
+    background = TRULY_BACKGROUND
+    files = [a for a in sys.argv[1:] if not a.startswith("--")]
 
-    _apply_settings_at_launch()
     have_ffmpeg = _bootstrap_ffmpeg()
 
     if SMOKE_TEST:
         if not have_ffmpeg:
             raise RuntimeError("smoke test: ffmpeg is missing")
         _smoke_check_bundle()
+        _smoke_check_truly_server()
 
-    app = QApplication(sys.argv)
+    app = QApplication([sys.argv[0]])
     app.setApplicationName(APP_DISPLAY_NAME)
-    if ICON_PATH.exists():
-        from PySide6.QtGui import QIcon
+    app.setQuitOnLastWindowClosed(not background)
 
-        app.setWindowIcon(QIcon(str(ICON_PATH)))
-    app.setAttribute(Qt.AA_DontUseNativeDialogs, False)
+    from tp_transcriber.ui.controller import Controller, send_to_running_copy
 
+    # Only one copy of TP runs at a time.
+    if not SMOKE_TEST:
+        message = "background" if background else "show\n" + "\n".join(
+            str(Path(f).resolve()) for f in files)
+        if send_to_running_copy(message):
+            log.info("TP is already running; handed over to it")
+            return 0
+
+    icon = QIcon(str(ICON_PATH)) if ICON_PATH.exists() else QIcon()
+    app.setWindowIcon(icon)
     _register_fonts()
     app.setStyleSheet(_load_stylesheet())
 
-    window = MainWindow()
-    window.show()
+    # Version 1's saved transcripts become plain files, once.
+    copied = 0
+    try:
+        from tp_transcriber.core.old_library import copy_old_transcripts
+
+        copied = copy_old_transcripts()
+    except Exception:  # noqa: BLE001
+        log.exception("copying old transcripts failed")
+
+    from tp_transcriber.core.engine import Engine, ProcessRunner
+    from tp_transcriber.services.whisper_service import whisper_service
+
+    engine = Engine(ProcessRunner())
+    controller = Controller(app, engine, background=background, icon=icon,
+                            model_available=whisper_service.model_is_downloaded)
+    app.aboutToQuit.connect(controller.shutdown)
+
+    if not background:
+        controller.window.show()
+        if files:
+            controller.window.add_files([Path(f) for f in files])
 
     if SMOKE_TEST:
         from PySide6.QtCore import QTimer
 
         def _finish() -> None:
             log.info("smoke test: window shown, quitting")
-            app.quit()
+            controller.quit_now()
 
         QTimer.singleShot(5000, _finish)
-    elif not have_ffmpeg:
+    elif not have_ffmpeg and not background:
+        from PySide6.QtWidgets import QMessageBox
+
         QMessageBox.warning(
-            window,
-            "ffmpeg not found",
-            "Whisper needs ffmpeg to decode audio, and none was found.\n\n"
-            "Run setup.bat once (it fetches a private copy), or install "
-            "ffmpeg and add it to PATH, then restart the app.",
+            controller.window,
+            "Audio decoder missing",
+            "TP needs ffmpeg to read recordings, and none was found.\n\n"
+            "Download the latest TP Transcriber.exe again, which has it built in.",
+        )
+    elif copied and not background:
+        from PySide6.QtWidgets import QMessageBox
+
+        from tp_transcriber.config import OLD_TRANSCRIPTS_EXPORT_DIR
+
+        QMessageBox.information(
+            controller.window,
+            APP_DISPLAY_NAME,
+            f"TP no longer keeps a library. Your {copied} saved transcripts were "
+            f"copied as text files to:\n\n{OLD_TRANSCRIPTS_EXPORT_DIR}\n\n"
+            "Nothing was deleted.",
         )
 
     return app.exec()
 
 
 def main() -> int:
-    if SMOKE_TEST:
-        sys.argv = [a for a in sys.argv if a != "--smoke-test"]
     ensure_dirs()
     _setup_logging()
     try:
