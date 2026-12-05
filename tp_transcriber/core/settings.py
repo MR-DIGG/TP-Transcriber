@@ -21,7 +21,10 @@ class Settings:
     language: Optional[str] = None     # None = automatic
     save_format: str = "txt"
     save_folder: Optional[str] = None  # None = next to the recording
-    truly_enabled: bool = False
+    # On unless Ian turns it off: TP puts its connection file in Truly's folder
+    # by itself, and Ian approves it in Truly's dashboard (Truly guide, section 2).
+    truly_enabled: bool = True
+    truly_choice_made: bool = False    # True once Ian has used the checkbox
     truly_secret: str = ""
     settings_panel_open: bool = True
 
@@ -38,6 +41,9 @@ def _clean(s: Settings) -> Settings:
         s.truly_quality = "fast"
     if s.save_format not in FORMATS:
         s.save_format = "txt"
+    if not s.truly_choice_made:
+        # Older versions saved "off" without Ian ever choosing it.
+        s.truly_enabled = True
     return s
 
 

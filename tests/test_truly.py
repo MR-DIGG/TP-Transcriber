@@ -166,3 +166,40 @@ def test_connection_file_windows_path():
     data = tomllib.loads(body)
     assert data["reach"]["start"] == "C:/Users/ian/TP Transcriber/TP Transcriber.exe"
     assert data["reach"]["start_args"] == ["--truly-background"]
+
+
+def test_connect_is_on_until_ian_turns_it_off(tmp_path):
+    from tp_transcriber.core import settings as st
+    p = tmp_path / "s.json"
+    # An older version saved "off" without Ian ever choosing it.
+    p.write_text(json.dumps({"truly_enabled": False}), encoding="utf-8")
+    assert st.load(p).truly_enabled is True
+    # Once Ian turns it off himself, it stays off.
+    p.write_text(json.dumps({"truly_enabled": False, "truly_choice_made": True}),
+                 encoding="utf-8")
+    assert st.load(p).truly_enabled is False
+    assert st.Settings().truly_enabled is True
+
+
+def test_connection_file_follows_truly_guide(tmp_path):
+    import re
+    (tmp_path / "connections").mkdir()
+    path = connection.write_connection(SECRET, truly_dir=tmp_path)
+    assert path == tmp_path / "connections" / "tp_transcriber" / "truly-connection.toml"
+    d = tomllib.loads(path.read_text(encoding="utf-8"))
+    assert d["truly_connection"] == 1
+    assert re.fullmatch(r"[a-z][a-z0-9_]{1,30}", d["id"])
+    assert len(d["name"]) <= 60 and len(d["secret"]) >= 24
+    assert d["uses_internet"] is False
+    r = d["reach"]
+    assert r["kind"] == "http" and re.fullmatch(r"http://(127\.0\.0\.1|localhost):\d+", r["url"])
+    assert r["start"] and r["start_args"] == [*r["start_args"][:-1], "--truly-background"]
+    assert r["start_wait_s"] <= 60
+    assert 1 <= len(d["actions"]) <= 30
+    for a in d["actions"]:
+        assert re.fullmatch(r"[a-z0-9_]+", a["name"]) and a["description"]
+        assert a["effect"] in ("look", "make", "change", "remove")
+        assert a.get("timeout_s", 30) <= 30
+        for arg in a.get("args", {}).values():
+            assert arg["type"] in ("text", "number", "yes_no")
+    assert {n["name"] for n in d["notices"]} == {"transcript_done", "transcript_failed"}

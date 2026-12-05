@@ -165,6 +165,7 @@ class Controller(QObject):
     def set_truly(self, on: bool) -> None:
         self._truly_error = ""
         self.settings.truly_enabled = on
+        self.settings.truly_choice_made = True
         if on:
             self.settings.ensure_secret()
             self._start_server()

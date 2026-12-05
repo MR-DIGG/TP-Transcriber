@@ -11,8 +11,9 @@ Give it a recording, get a transcript back. Everything runs on this PC.
 - **Settings** (gear button): Quality (Fast = `base`, Balanced = `small`,
   Accurate = `medium` Whisper model), Save as (TXT, SRT, VTT, Markdown),
   Language, Save to, and **Connect to Truly**.
-- **For Truly** (Ian's offline assistant): turning on "Connect to Truly" writes
-  `Documents\Claude\Projects\Truly\connections\tp_transcriber\truly-connection.toml`.
+- **For Truly** (Ian's offline assistant): every time TP opens it writes
+  `Documents\Claude\Projects\Truly\connections\tp_transcriber\truly-connection.toml`
+  (unless Ian has unticked "Connect to Truly"), and Ian approves it in Truly's dashboard.
   Truly then starts `TP Transcriber.exe --truly-background` (tray icon only, no
   window) and uses four commands on `http://127.0.0.1:7433`:
   `transcribe_file`, `read_transcript`, `transcribe_status` and

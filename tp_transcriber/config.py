@@ -23,7 +23,17 @@ DOCUMENTS_DIR: Path = Path(user_documents_dir())
 OLD_TRANSCRIPTS_EXPORT_DIR: Path = DOCUMENTS_DIR / "TP Transcripts"
 
 # Truly (Ian's assistant) lives next to this project's other apps.
-TRULY_DIR: Path = DOCUMENTS_DIR / "Claude" / "Projects" / "Truly"
+def _find_truly_dir() -> Path:
+    """Truly's folder.  Windows may move Documents (e.g. into OneDrive), so
+    also look in the plain home Documents folder."""
+    tail = Path("Claude") / "Projects" / "Truly"
+    for base in (DOCUMENTS_DIR, Path.home() / "Documents"):
+        if (base / tail).is_dir():
+            return base / tail
+    return DOCUMENTS_DIR / tail
+
+
+TRULY_DIR: Path = _find_truly_dir()
 TRULY_CONNECTION_ID = "tp_transcriber"
 TRULY_PORT = 7433
 TRULY_NOTICE_URL = (
